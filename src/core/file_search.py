@@ -1,6 +1,7 @@
 from google.genai import types
 import time
 import os
+import mimetypes
 from src.core.llm import Gemini
 from src.core.prompt import FILE_SEARCH_INSTRUCTION
 import logging
@@ -42,24 +43,22 @@ class FileSearchStore:
             
         return False
           
-          
+
     def _create_store(self, genai: Gemini):
         """ Create new file search store """
         self.store = genai.client.file_search_stores.create(config={"display_name": self.display_name})
         
         
-    def upload_file(self, file_path: str, genai: Gemini, display_name: str):
+    def upload_file(self, file_path: str, genai: Gemini, file_name: str):
         """ Upload file to file search store """
-        if not os.path.exists(file_path):
-            raise FileNotFoundError(f"File not found: {file_path}")
+        logger.info(f"File {file_name} adding to search store...")
         
-        logger.info(f"File {file_path} adding to search store...")
         operation = genai.client.file_search_stores.upload_to_file_search_store(
             file=file_path,
             file_search_store_name=self.store.name,
             config={
-                "display_name": display_name,
-            }
+                "display_name": file_name
+            },
         )
             
         while not operation.done:
@@ -84,4 +83,3 @@ class FileSearchStore:
             messages=messages,
             tool=self.file_search_tool
         )
-        

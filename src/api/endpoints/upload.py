@@ -9,7 +9,7 @@ router = APIRouter()
 
 @router.post("/upload")
 async def upload_file(
-    display_name: str,
+    store_display_name: str,
     file: UploadFile = File(..., description="File uploaded for Gemini File Search Tool"),
     genai: Gemini = Depends(get_genai)
 ) -> str:
@@ -23,12 +23,12 @@ async def upload_file(
         with open(file_path, "wb") as f:
             f.write(contents)
         
-        file_search_store = FileSearchStore(genai=genai, display_name=display_name)
+        file_search_store = FileSearchStore(genai=genai, display_name=store_display_name)
         
         file_search_store.upload_file(
             file_path=file_path,
             genai=genai,
-            display_name=display_name
+            file_name=file.filename
         )
         
         return f"File {file.filename} uploaded."
